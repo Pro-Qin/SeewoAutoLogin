@@ -545,6 +545,26 @@ html[data-theme="christmas"] .footer{position:relative;z-index:1}
 .fx-b--4{left:24px;width:30px;z-index:4;--dur:4.8s;--delay:-.7s}
 @keyframes fx-bauble-sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 
+.fx-sprig,.fx-seal{position:absolute;pointer-events:none;user-select:none}
+.fx-sprig{top:0;left:50%;transform:translateX(-50%);width:min(330px,48vw);height:78px}
+.fx-sprig svg,.fx-seal svg{width:100%;height:100%}
+.fx-christmas .fx-sprig{top:37px;width:166px;height:45px}
+.fx-seal{top:0;left:50%;transform:translate(-50%,-50%);width:156px;height:44px;background:var(--bg);border-radius:50%}
+html[data-theme=newyear] :is(#features,#download,#faq,.cta),html[data-theme=christmas] :is(#features,#download,#faq,.cta){position:relative}
+.fx-seal::before,.fx-seal::after{content:'';position:absolute;top:50%;width:64px;height:1px;background:linear-gradient(90deg,transparent,var(--fx-gold));opacity:.6}
+.fx-seal::before{right:100%}.fx-seal::after{left:100%;transform:scaleX(-1)}
+@media (max-width:1279px){
+  .fx-ny-cluster{display:block;transform:scale(.48);transform-origin:top left;left:3vw}
+  .fx-ny-cluster--right{left:auto;right:3vw;transform-origin:top right}
+}
+@media (max-width:1279px){html[data-theme=newyear] .hero{padding-top:90px}}
+@media (max-width:1199px){html[data-theme=christmas] .hero{padding-top:90px}}
+@media (max-width:600px){
+  .fx-ny-cluster{transform:scale(.42)}
+  .fx-sprig{height:66px;width:54vw}
+  .fx-seal{width:128px;height:36px}
+}
+@media print{.fx-seal{display:none}}
 @media (min-width:1280px){
   .fx-ny-cluster{display:block}
 }
@@ -725,6 +745,36 @@ html[data-theme="christmas"] .footer{position:relative;z-index:1}
     return h+'</div>';
   }
 
+  function sprig(theme){
+    var spring=theme==='newyear', petals='',leaves='',i;
+    for(i=0;i<5;i++){
+      petals+='<ellipse cy="-6" rx="4.8" ry="6" transform="rotate('+i*72+')"/>';
+    }
+    function bloom(x,y,k,color){
+      return '<g transform="translate('+x+' '+y+') scale('+k+')" fill="'+color+'">'+petals+'<circle r="3.6" fill="#ffcf72"/><path d="M-5 0H5M0 -5V5" stroke="#ffdf96"/></g>';
+    }
+    for(i=0;i<8;i++){
+      leaves+='<path transform="translate('+(8*i)+' '+(-2*i)+')" d="M0 0l-16 -13 12 14 -19 7 22 -3Z" fill="'+(i%2?'#408c68':'#70b28a')+'"/>';
+    }
+    var plum='<path d="M0 4Q38 38 95 32L149 48M29 21L50 6 77 5M65 32L86 14M106 35L129 24" fill="none" stroke="#ca8644" stroke-width="2.6" stroke-linecap="round"/>'+
+      bloom(36,19,.77,'#e83d39')+bloom(73,30,1.28,'#fa6554')+bloom(91,14,.61,'#ffd8aa')+bloom(120,38,.76,'#d32b36')+bloom(57,6,.46,'#ffad88');
+    var pine='<g transform="translate(117 44) scale(-1 1)">'+leaves+'<path d="M0 3L63 -15" stroke="#dbb167" stroke-width="2"/><g fill="#ed4841"><circle cx="29" cy="-6" r="7"/><circle cx="40" cy="0" r="6"/><circle cx="29" cy="6" r="5"/></g></g>';
+    var side=spring?plum:pine;
+    var knot='<path d="M150 3L169 22 150 41 131 22ZM150 13L159 22 150 31 141 22Z" fill="#bc2424" stroke="#ffd075" stroke-width="2"/><path d="M150 41V65M146 50L144 69M154 50L156 69" stroke="#e64732" stroke-width="3"/><circle cx="150" cy="47" r="4" fill="#ffcb65"/>';
+    var bell='<g transform="translate(150 26)"><circle cy="38" r="8" fill="#ed9e38"/><path d="M-27 35Q-18 27 -18 14A18 18 0 0 1 18 14Q18 27 27 35Z" fill="#ffcf64" stroke="#ffe6ad" stroke-width="3"/><path d="M-10 7L-13 23" stroke="#fff6ca" stroke-width="5"/><path d="M0 -3Q-42 -39 -31 4L0 0Q40 18 30 -20Z" fill="#ed413b"/></g>';
+    return '<svg viewBox="0 0 300 78" focusable="false">'+side+'<g transform="translate(300 0) scale(-1 1)">'+side+'</g>'+(spring?knot:bell)+'</svg>';
+  }
+  function addSprigs(theme,deco){
+    var art=sprig(theme),top=document.createElement('div');
+    top.className='fx-sprig';top.innerHTML=art;deco.appendChild(top);
+    var sections=document.querySelectorAll('#features,#download,#faq,.cta');
+    for(var i=0;i<sections.length;i++){
+      var seal=document.createElement('div');
+      seal.className='fx-seal';seal.setAttribute('data-festive-fx',theme);
+      seal.setAttribute('aria-hidden','true');seal.innerHTML=art;
+      sections[i].appendChild(seal);
+    }
+  }
   function removeDecor(){
     var old=document.querySelectorAll("[data-festive-fx]");
     for(var n=old.length-1;n>=0;n--){if(old[n].parentNode){old[n].parentNode.removeChild(old[n]);}}
@@ -744,6 +794,7 @@ html[data-theme="christmas"] .footer{position:relative;z-index:1}
     deco.setAttribute("aria-hidden","true");
     if(theme==="newyear"){ambient.innerHTML=makeMotes();deco.innerHTML=makeNewyear();}
     else{ambient.innerHTML=makeSnow();deco.innerHTML=makeChristmas();}
+    addSprigs(theme,deco);
     body.insertBefore(ambient,body.firstChild);
     hero.insertBefore(deco,hero.firstChild);
   }
